@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <meta name="description" content="Сальдо — журнал доходов, расходов и личных бюджетов.">
+  <title>Сальдо · Личные финансы</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="topbar">
+      <a class="brand" href="#overview" aria-label="Сальдо, обзор">
+        <span class="brand-mark" data-icon="logo"></span><span>Сальдо</span>
+      </a>
+      <nav id="navigation" aria-label="Разделы приложения">
+        <a href="#overview" data-page="overview"><span data-icon="grid"></span>Обзор</a>
+        <a href="#transactions" data-page="transactions"><span data-icon="swap"></span>Операции</a>
+        <a href="#budgets" data-page="budgets"><span data-icon="target"></span>Бюджеты</a>
+        <a href="#templates" data-page="templates"><span data-icon="layers"></span>Шаблоны</a>
+      </nav>
+      <details class="local-data">
+        <summary><span data-icon="shield"></span>Данные</summary>
+        <div class="data-panel">
+          <strong>Локальные данные</strong>
+          <p>Операции и лимиты хранятся в этом браузере.</p>
+          <button class="button secondary" id="restore-demo" type="button" hidden>Восстановить демоданные</button>
+          <button class="button secondary" id="clear-demo" type="button" hidden>Удалить демоданные</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="main" tabindex="-1">
+    <header class="page-header">
+      <div>
+        <h1 id="page-title" tabindex="-1">Обзор</h1>
+        <p id="page-description">Доходы и расходы за выбранный месяц</p>
+      </div>
+      <div class="header-actions">
+        <div class="period-control" aria-label="Выбор месяца">
+          <button type="button" id="previous-month" class="icon-button" aria-label="Предыдущий месяц"><span data-icon="left"></span></button>
+          <div class="month-picker">
+            <span data-icon="calendar"></span><label id="month-label" for="month-input"></label>
+            <input id="month-input" type="month" min="1900-01" max="2100-12" aria-label="Выбрать месяц">
+          </div>
+          <button type="button" id="next-month" class="icon-button" aria-label="Следующий месяц"><span data-icon="right"></span></button>
+        </div>
+        <button type="button" class="button primary" id="add-transaction"><span data-icon="plus"></span>Операция</button>
+      </div>
+    </header>
+    <p id="storage-warning" class="notice warning" role="alert" hidden></p>
+
+    <section id="page-overview" class="page dashboard" aria-labelledby="page-title">
+      <article class="card balance-card">
+        <div class="balance-art" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="balance-header">
+          <h2>Баланс месяца</h2>
+          <strong id="balance" class="balance-value">0 ₽</strong>
+        </div>
+        <div class="balance-breakdown">
+          <div class="metric">
+            <span class="metric-icon positive" data-icon="down-left"></span>
+            <div class="metric-caption"><h3>Доходы</h3><span id="income-count"></span></div>
+            <strong id="income" class="metric-value">0 ₽</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-icon negative" data-icon="up-right"></span>
+            <div class="metric-caption"><h3>Расходы</h3><span id="expense-count"></span></div>
+            <strong id="expense" class="metric-value">0 ₽</strong>
+          </div>
+        </div>
+      </article>
+      <article class="card recent-card">
+        <div class="card-heading">
+          <h2>Последние операции</h2>
+          <a class="text-action" href="#transactions">Все операции<span data-icon="right"></span></a>
+        </div>
+        <div id="recent-transactions"></div>
+      </article>
+      <article class="card chart-card">
+        <div class="card-heading">
+          <div><h2>Движение денег</h2><p>Доходы и расходы по неделям</p></div>
+          <div class="chart-key"><span class="key-income">Доходы</span><span class="key-expense">Расходы</span></div>
+        </div>
+        <div id="cash-chart" class="cash-chart"></div>
+      </article>
+      <article class="card chart-card">
+        <div class="card-heading"><h2>Структура расходов</h2></div>
+        <div id="expense-chart" class="expense-chart"></div>
+      </article>
+    </section>
+
+    <section id="page-transactions" class="page" aria-labelledby="page-title" hidden>
+      <article class="card ledger-card">
+        <div class="filter-bar" aria-label="Фильтры операций">
+          <label class="search-field"><span data-icon="search"></span><input id="transaction-search" type="search" placeholder="Поиск по названию" aria-label="Поиск операций" maxlength="80"></label>
+          <label><span class="sr-only">Тип операции</span><select id="type-filter"><option value="all">Все типы</option><option value="expense">Расходы</option><option value="income">Доходы</option></select></label>
+          <label><span class="sr-only">Категория</span><select id="category-filter"></select></label>
+          <label><span class="sr-only">Сортировка</span><select id="sort-filter"><option value="date">Сначала новые</option><option value="oldest">Сначала старые</option><option value="amount">Сначала крупные</option></select></label>
+        </div>
+        <p class="result-count" id="transaction-count" role="status"></p>
+        <div id="transaction-list"></div>
+      </article>
+    </section>
+
+    <section id="page-budgets" class="page" aria-labelledby="page-title" hidden>
+      <article class="card budget-summary">
+        <div><h2>Лимиты месяца</h2><p id="budget-summary-text"></p></div>
+        <div class="section-actions"><a class="button secondary" href="#templates"><span data-icon="layers"></span>Шаблоны</a><button type="button" class="button primary" id="add-budget"><span data-icon="plus"></span>Лимит</button></div>
+      </article>
+      <div id="budget-list" class="budget-grid"></div>
+    </section>
+
+    <section id="page-templates" class="page" aria-labelledby="page-title" hidden>
+      <article class="card template-toolbar">
+        <div><h2>Каталог шаблонов</h2><p>Выберите план и рассчитайте лимиты на месяц</p></div>
+        <form id="template-search-form" class="template-search">
+          <label class="search-field"><span data-icon="search"></span><input name="query" type="search" placeholder="Название шаблона" maxlength="80" aria-label="Поиск шаблонов"></label>
+          <button class="button secondary" type="submit">Найти</button>
+        </form>
+      </article>
+      <div id="template-results" class="template-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <dialog id="transaction-dialog" aria-labelledby="transaction-dialog-title">
+    <form id="transaction-form" novalidate>
+      <div class="dialog-heading"><h2 id="transaction-dialog-title">Новая операция</h2><button class="icon-button" type="button" data-close aria-label="Закрыть"><span data-icon="x"></span></button></div>
+      <fieldset class="type-picker"><legend class="sr-only">Тип операции</legend>
+        <label><input type="radio" name="type" value="expense" checked><span>Расход</span></label>
+        <label><input type="radio" name="type" value="income"><span>Доход</span></label>
+      </fieldset>
+      <label class="field">Название<input name="title" type="text" maxlength="80" placeholder="Например, продукты" aria-describedby="transaction-title-error" required><small id="transaction-title-error" data-error="title"></small></label>
+      <div class="field-row">
+        <label class="field">Сумма, ₽<input name="amount" type="text" inputmode="decimal" maxlength="18" placeholder="0,00" aria-describedby="transaction-amount-error" required><small id="transaction-amount-error" data-error="amount"></small></label>
+        <label class="field">Дата<input name="date" type="date" min="1900-01-01" max="2100-12-31" aria-describedby="transaction-date-error" required><small id="transaction-date-error" data-error="date"></small></label>
+      </div>
+      <label class="field">Категория<select name="category" aria-describedby="transaction-category-error" required></select><small id="transaction-category-error" data-error="category"></small></label>
+      <p class="form-error" data-form-error role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Отмена</button><button class="button primary" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog id="budget-dialog" aria-labelledby="budget-dialog-title">
+    <form id="budget-form" novalidate>
+      <div class="dialog-heading"><h2 id="budget-dialog-title">Новый лимит</h2><button class="icon-button" type="button" data-close aria-label="Закрыть"><span data-icon="x"></span></button></div>
+      <p id="budget-dialog-month" class="dialog-period"></p>
+      <label class="field">Категория<select name="category" aria-describedby="budget-category-error" required></select><small id="budget-category-error" data-error="category"></small></label>
+      <label class="field">Лимит, ₽<input name="amount" inputmode="decimal" maxlength="18" placeholder="0,00" aria-describedby="budget-amount-error" required><small id="budget-amount-error" data-error="amount"></small></label>
+      <p class="form-error" data-form-error role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Отмена</button><button class="button primary" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog id="template-dialog" aria-labelledby="template-dialog-title">
+    <form id="template-form" novalidate>
+      <div class="dialog-heading"><h2 id="template-dialog-title"></h2><button class="icon-button" type="button" data-close aria-label="Закрыть"><span data-icon="x"></span></button></div>
+      <p id="template-dialog-month" class="dialog-period"></p>
+      <label class="field">Сумма для расчёта, ₽<input name="amount" inputmode="decimal" maxlength="18" placeholder="Например, 60000" aria-describedby="template-amount-error" required><small id="template-amount-error" data-error="amount"></small></label>
+      <div id="template-preview"></div>
+      <p class="form-error" data-form-error role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Отмена</button><button class="button primary" type="submit">Добавить лимиты</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <form id="confirm-form">
+      <div class="dialog-heading"><h2 id="confirm-title"></h2><button class="icon-button" type="button" data-close aria-label="Закрыть"><span data-icon="x"></span></button></div>
+      <p id="confirm-description"></p>
+      <p class="form-error" data-form-error role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close autofocus>Отмена</button><button class="button danger" type="submit">Удалить</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

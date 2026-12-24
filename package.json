@@ -1,0 +1,12 @@
+{
+  "name": "saldo-finance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сальдо — клиентское приложение для учёта личных финансов",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
